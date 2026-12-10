@@ -13,7 +13,7 @@ class Reparameterizer:
         return mu + noise * sigma
 
 
-class ModuleTools(nn.Module):
+class ModuleTools:
     """Module Tools
     Make sure to create a 'self.config' object with all the '__init__' arguments in it.
     """
