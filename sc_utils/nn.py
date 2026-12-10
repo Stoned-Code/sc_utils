@@ -55,8 +55,10 @@ class ModuleTools(nn.Module):
     @classmethod
     def load_checkpoint(cls, path, map_location=None):
         sd, config = cls.read_checkpoint_state_dict(path, map_location)
-
+        
         model = cls(**config)
-        model.load_state_dict(sd)
+
+        model.load_state_dict({key: sd[key] for key in model.state_dict()})
+
         print(f"[Model {cls.__name__} Loaded] {path}")
         return model
