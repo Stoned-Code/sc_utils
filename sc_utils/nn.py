@@ -58,7 +58,23 @@ class ModuleTools:
         
         model = cls(**config)
 
-        model.load_state_dict({key: sd[key] for key in model.state_dict()})
+        model.load_state_dict(sd)
 
         print(f"[Model {cls.__name__} Loaded] {path}")
         return model
+
+    def save_quantized_model(self, path, map_location=None):
+        quantized = torch.quantization.convert(self, inplace=True)
+        quantized.save_checkpoint(path)
+
+    @classmethod
+    def load_quantized_checkpoint(cls, path, map_location=None):
+        sd, config = cls.read_checkpoint_state_dict(path, map_location)
+        model = cls(**config)
+        model.eval()
+
+        model.qconfig = torch.quantization.get_default_qat_config()
+        prepared = torch.quantization.prepare_qat(model, inplace=True)
+        quantized = torch.quantization.convert(prepared, inplace=True)
+
+        quantized.load_state_dict(torch.load(path), map_location=map_location)
