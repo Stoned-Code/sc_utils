@@ -84,6 +84,15 @@ class ModuleTools:
         quantized = torch.ao.quantization.quantize_dynamic(
             model, {nn.Linear}, dtype=torch.qint8
         )
+        def forward(self, x):
+            if x.device.type != "cpu":
+                y = self._forward(x.cpu())
+                return y.to(x.device)
+            return self._forward(x)
+            
+        quantized._forward = quantized.forward
+        quantized.forward = forward
+
         
         # model.qconfig = torch.quantization.get_default_qat_qconfig()
         # prepared = torch.quantization.prepare_qat(model, inplace=True)
