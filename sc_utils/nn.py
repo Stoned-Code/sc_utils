@@ -49,7 +49,7 @@ class ModuleTools:
             config = json.loads(f.read())
 
         sd = torch.load(model_path, map_location=map_location)
-        print(f"[Retreived {cls.__name__} State Dict] {path}")
+        # print(f"[Retreived {cls.__name__} State Dict] {path}")
         return sd, config     
 
     @classmethod
@@ -58,7 +58,7 @@ class ModuleTools:
         
         model = cls(**config)
 
-        model.load_state_dict(sd)
+        model.load_state_dict({key: sd[key] for key in model.state_dict()})
 
         print(f"[Model {cls.__name__} Loaded] {path}")
         return model
