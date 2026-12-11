@@ -73,7 +73,7 @@ class ModuleTools:
         model = cls(**config)
         model.eval()
 
-        model.qconfig = torch.quantization.get_default_qat_config()
+        model.qconfig = torch.quantization.get_default_qat_qconfig()
         prepared = torch.quantization.prepare_qat(model, inplace=True)
         quantized = torch.quantization.convert(prepared, inplace=True)
 
