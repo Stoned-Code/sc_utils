@@ -69,6 +69,7 @@ class ModuleTools:
 
     @classmethod
     def load_quantized_checkpoint(cls, path, map_location=None):
+        import types
         # sd, config = cls.read_checkpoint_state_dict(path, map_location)
         # model = cls(**config)
         # model.eval()
@@ -84,14 +85,14 @@ class ModuleTools:
         quantized = torch.ao.quantization.quantize_dynamic(
             model, {nn.Linear}, dtype=torch.qint8
         )
-        def forward(x):
+        def forward(self, x):
             if x.device.type != "cpu":
                 y = self._forward(x.cpu())
                 return y.to(x.device)
             return self._forward(x)
             
         quantized._forward = quantized.forward
-        quantized.forward = forward
+        quantized.forward = types.MethodType(forward, quantized)
 
         
         # model.qconfig = torch.quantization.get_default_qat_qconfig()
