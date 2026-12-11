@@ -69,12 +69,25 @@ class ModuleTools:
 
     @classmethod
     def load_quantized_checkpoint(cls, path, map_location=None):
-        sd, config = cls.read_checkpoint_state_dict(path, map_location)
-        model = cls(**config)
+        # sd, config = cls.read_checkpoint_state_dict(path, map_location)
+        # model = cls(**config)
+        # model.eval()
+        import platform
+
+        machine = platform.machine().lower()
+        if machine in {"aarch64", "arm64", "armv7l"}:
+            torch.backends.quantized.engine = "qnnpack"
+        
+        model = cls.load_checkpoint(path, map_location)
         model.eval()
+        model.cpu()
+        quantized = torch.ao.quantization.quantize_dynamic(
+            model, {nn.Linear}, dtype=torch.qint8
+        )
+        
+        # model.qconfig = torch.quantization.get_default_qat_qconfig()
+        # prepared = torch.quantization.prepare_qat(model, inplace=True)
+        # quantized = torch.quantization.convert(prepared, inplace=True)
 
-        model.qconfig = torch.quantization.get_default_qat_qconfig()
-        prepared = torch.quantization.prepare_qat(model, inplace=True)
-        quantized = torch.quantization.convert(prepared, inplace=True)
-
-        quantized.load_state_dict(torch.load(path), map_location=map_location)
+        # quantized.load_state_dict(torch.load(path), map_location=map_location)
+        return quantized
